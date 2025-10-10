@@ -29,42 +29,48 @@ function App() {
 
     const handleSuccessReturn = async () => {
       if (success === 'true' && sessionId && user) {
-        window.history.replaceState({}, '', '/');
-
-        const { data: existingPurchase } = await supabase
-          .from('purchases')
-          .select('id')
-          .eq('user_id', user.id)
-          .eq('stripe_session_id', sessionId)
-          .maybeSingle();
-
-        if (!existingPurchase) {
-          await supabase
+        try {
+          const { data: existingPurchase } = await supabase
             .from('purchases')
-            .insert({
-              user_id: user.id,
-              stripe_session_id: sessionId,
-              amount: 2900,
-              currency: 'usd',
-              status: 'completed',
-            });
-        }
+            .select('id')
+            .eq('user_id', user.id)
+            .eq('stripe_session_id', sessionId)
+            .maybeSingle();
 
-        window.location.reload();
+          if (!existingPurchase) {
+            const { error } = await supabase
+              .from('purchases')
+              .insert({
+                user_id: user.id,
+                stripe_session_id: sessionId,
+                amount: 2900,
+                currency: 'usd',
+                status: 'completed',
+              });
+
+            if (error) {
+              console.error('Error saving purchase:', error);
+            }
+          }
+
+          window.history.replaceState({}, '', '/');
+          setView('app');
+        } catch (error) {
+          console.error('Error handling success return:', error);
+        }
       }
     };
 
-    handleSuccessReturn();
+    if (success === 'true' && sessionId && user && !hasPurchased) {
+      handleSuccessReturn();
+      return;
+    }
 
     if (!authLoading && !purchaseLoading) {
       if (!user) {
         setView('landing');
       } else if (!hasPurchased) {
-        if (success === 'true') {
-          return;
-        } else {
-          setView('checkout');
-        }
+        setView('checkout');
       } else {
         setView('app');
       }

@@ -40,7 +40,7 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
 
       if (data.url) {
         console.log('Redirecting to Stripe checkout:', data.url);
-        window.open(data.url, '_blank');
+        window.location.href = data.url;
       } else {
         throw new Error('No checkout URL returned');
       }
