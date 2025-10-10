@@ -16,10 +16,14 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
     setError('');
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
-      if (!session) {
-        throw new Error('Please sign in to continue');
+      if (sessionError || !session) {
+        throw new Error('Please sign out and sign in again to continue');
+      }
+
+      if (!session.access_token) {
+        throw new Error('Invalid session. Please sign in again');
       }
 
       const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout-session`;
@@ -32,11 +36,13 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
         },
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
+        const data = await response.json();
+        console.error('Checkout error:', data);
         throw new Error(data.error || 'Failed to create checkout session');
       }
+
+      const data = await response.json();
 
       if (data.url) {
         console.log('Redirecting to Stripe checkout:', data.url);
@@ -45,6 +51,7 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
         throw new Error('No checkout URL returned');
       }
     } catch (err: any) {
+      console.error('Checkout error:', err);
       setError(err.message || 'An error occurred');
     } finally {
       setLoading(false);

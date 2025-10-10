@@ -90,8 +90,15 @@ function App() {
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setView('landing');
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch (error) {
+      console.error('Sign out error:', error);
+    } finally {
+      localStorage.clear();
+      setView('landing');
+      window.location.reload();
+    }
   };
 
   if (authLoading || purchaseLoading) {
