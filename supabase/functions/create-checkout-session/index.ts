@@ -1,12 +1,6 @@
-// Minimal ambient declarations so local TypeScript tooling recognizes Deno
-declare const Deno: {
-  env: { get(name: string): string | undefined };
-  serve: (handler: (req: Request) => Response | Promise<Response>) => void;
-};
-
-// Use standard Node-style imports for local type resolution
-import Stripe from 'stripe';
-import { createClient } from '@supabase/supabase-js';
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import Stripe from 'npm:stripe@17.7.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +17,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '');
+    const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
+      apiVersion: '2024-11-20.acacia',
+    });
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
@@ -101,6 +97,7 @@ Deno.serve(async (req: Request) => {
       }
     );
   } catch (error) {
+    console.error('Checkout error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
       JSON.stringify({ error: message }),
