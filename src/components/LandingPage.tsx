@@ -32,8 +32,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
 
   // Cloudflare Stream: new hero video ID from provided watch URL
   const heroVideoId = 'ac4567de64e4b294c140ede089424379';
-  const posterUrl =
-    `https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/${heroVideoId}/thumbnails/thumbnail.jpg?time=0h0m05s&height=600`;
+  const posterUrl =`https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/${heroVideoId}/thumbnails/thumbnail.jpg?time=0h0m05s&height=600`;
   const cloudflareSrc = showHeroVideo
     ? `https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/${heroVideoId}/iframe?muted=true&loop=true&poster=${encodeURIComponent(
         posterUrl
@@ -97,10 +96,10 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
   ];
 
   const featurePalette = [
-    { cardBorder: 'border-orange-200', iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
-    { cardBorder: 'border-green-200', iconBg: 'bg-green-100', iconColor: 'text-green-600' },
-    { cardBorder: 'border-purple-200', iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
-    { cardBorder: 'border-sky-200', iconBg: 'bg-sky-100', iconColor: 'text-sky-600' },
+    { cardBorder: 'border-orange-400', iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
+    { cardBorder: 'border-green-400', iconBg: 'bg-green-100', iconColor: 'text-green-600' },
+    { cardBorder: 'border-purple-400', iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
+    { cardBorder: 'border-sky-400', iconBg: 'bg-sky-100', iconColor: 'text-sky-600' },
   ];
 
   return (
@@ -266,7 +265,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
               style={{ paddingTop: '56.25%', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}
             >
                 <iframe
-                  src="https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/3b1ce05d3076bdd2a2382f8b11bdf4a1/iframe?preload=true&loop=true&poster=https%3A%2F%2Fcustomer-2ml6p4cr5a93a3wc.cloudflarestream.com%2F3b1ce05d3076bdd2a2382f8b11bdf4a1%2Fthumbnails%2Fthumbnail.jpg%3Ftime%3D0h0m01s%26height%3D600&startTime=0h0m0s&primaryColor=%2340a5f2"
+                  src="https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/3b1ce05d3076bdd2a2382f8b11bdf4a1/iframe?preload=true&poster=https%3A%2F%2Fcustomer-2ml6p4cr5a93a3wc.cloudflarestream.com%2F3b1ce05d3076bdd2a2382f8b11bdf4a1%2Fthumbnails%2Fthumbnail.jpg%3Ftime%3D0h0m01s%26height%3D600&startTime=0h0m0s&primaryColor=%2340a5f2"
                   title="Product demo"
                   loading="lazy"
                   style={{ border: 'none', position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
@@ -349,6 +348,13 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
               <img src="/earth.svg" alt="Earth" className="h-6 w-6 object-contain" />
               <span className="font-semibold">Haawke AI</span>
             </a>
+          </div>
+          <div className="text-sm text-gray-300">
+            <span className="block font-medium">Haawke AU</span>
+            <span className="block">23600 Mercantile Road</span>
+            <span className="block">Suite C-100 Postbox CE027211</span>
+            <span className="block">Beachwood, OH, 44122</span>
+            <span className="block">USA</span>
           </div>
           <p>&copy; 2025 Haawke / Inoculate Media. All rights reserved.</p>
         </div>
