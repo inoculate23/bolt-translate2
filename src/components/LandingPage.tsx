@@ -269,7 +269,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
                 preload="metadata"
                 style={{ position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
               >
-                <source src="/demo.mp4" type="video/mp4" />
+                <source src="https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/3b1ce05d3076bdd2a2382f8b11bdf4a1/watch" type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
             </div>
