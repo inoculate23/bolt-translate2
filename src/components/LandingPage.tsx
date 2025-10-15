@@ -257,17 +257,19 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
    
         {/* Embedded Product Demo within Features */}
         <div className="mt-12">
-          <h3 className="font-baloo text-2xl font-semibold text-center text-gray-900 mb-4">Product Demo</h3>
+          <h2 className="font-baloo text-4xl font-bold text-center text-gray-900 mb-12">
+           Product Features
+          </h2>
           <div className="flex justify-center">
             <div
-              className="relative w-full max-w-3xl rounded-xl overflow-hidden shadow-2xl bg-black"
-              style={{ paddingTop: '56.25%', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}
+              className="relative w-full max-w-5xl rounded-xl overflow-hidden shadow-2xl bg-white"
+              style={{ paddingTop: '56.25%', boxShadow: '10px 20px 50px rgba(0,0,145,0.35)' }}
             >
                 <iframe
                   src="https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/3b1ce05d3076bdd2a2382f8b11bdf4a1/iframe?preload=true&poster=https%3A%2F%2Fcustomer-2ml6p4cr5a93a3wc.cloudflarestream.com%2F3b1ce05d3076bdd2a2382f8b11bdf4a1%2Fthumbnails%2Fthumbnail.jpg%3Ftime%3D0h0m01s%26height%3D600&startTime=0h0m0s&primaryColor=%2340a5f2"
-                  title="Product demo"
+                 
                   loading="lazy"
-                  style={{ border: 'none', position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
+                  style={{ border: 'none', position: 'absolute', top: 0, left: 0, height: '100%', width: '100%', transform: 'scale(1.04)', transformOrigin: 'center' }}
                   allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
                   allowFullScreen
                 />
