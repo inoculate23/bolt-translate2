@@ -5,7 +5,6 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import ffmpeg from 'fluent-ffmpeg';
 import ffmpegPath from 'ffmpeg-static';
 import { client as gradioClient } from '@gradio/client';
 
@@ -125,8 +124,24 @@ async function chatterboxToFile(text, outPath) {
   fs.writeFileSync(outPath, buf);
 }
 
-function setFfmpeg() {
-  if (ffmpegPath) ffmpeg.setFfmpegPath(ffmpegPath);
+function aiffToWav(aiffPath, wavPath) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      '-hide_banner',
+      '-y',
+      '-i', aiffPath,
+      '-acodec', 'pcm_s16le',
+      '-ac', '1',
+      '-ar', '22050',
+      wavPath,
+    ];
+    const p = spawn(ffmpegPath, args, { stdio: 'inherit' });
+    p.on('error', reject);
+    p.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`ffmpeg (AIFF->WAV) exited with code ${code}`));
+    });
+  });
 }
 
 function sayToAiff(text, aiffPath) {
@@ -143,18 +158,6 @@ function sayToAiff(text, aiffPath) {
   });
 }
 
-function aiffToWav(aiffPath, wavPath) {
-  return new Promise((resolve, reject) => {
-    ffmpeg(aiffPath)
-      .audioCodec('pcm_s16le')
-      .audioChannels(1)
-      .audioFrequency(22050)
-      .format('wav')
-      .save(wavPath)
-      .on('end', resolve)
-      .on('error', reject);
-  });
-}
 
 async function ttsFallbackSay(text, outPath) {
   const tmpAiff = outPath.replace(/\.wav$/i, '.aiff');
@@ -166,7 +169,6 @@ async function ttsFallbackSay(text, outPath) {
 async function main() {
   const outDir = path.join(process.cwd(), 'public', 'demo', 'audio');
   ensureDir(outDir);
-  setFfmpeg();
 
   if (HF_SPACE) {
     console.log(`Using Space: ${HF_SPACE} (Gradio)`);
