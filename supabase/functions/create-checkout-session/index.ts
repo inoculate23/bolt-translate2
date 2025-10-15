@@ -9,61 +9,96 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 200,
-      headers: corsHeaders,
-    });
-  }
-
   try {
-    const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
+    if (req.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 200,
+        headers: corsHeaders,
+      });
+    }
+
+    console.log('Starting checkout session creation');
+
+    const stripeKey = Deno.env.get('STRIPE_SECRET_KEY');
+    if (!stripeKey) {
+      console.error('STRIPE_SECRET_KEY not found');
+      return new Response(
+        JSON.stringify({ error: 'Stripe configuration missing' }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const stripe = new Stripe(stripeKey, {
       apiVersion: '2024-11-20.acacia',
     });
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
+      console.error('Missing Authorization header');
       return new Response(
         JSON.stringify({ error: 'Missing authorization header' }),
         {
           status: 401,
-          headers: {
-            ...corsHeaders,
-            'Content-Type': 'application/json',
-          },
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
       );
     }
 
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: { Authorization: authHeader },
-        },
-      }
-    );
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
 
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error('Supabase config missing');
+      return new Response(
+        JSON.stringify({ error: 'Supabase configuration missing' }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: {
+        headers: { Authorization: authHeader },
+      },
+    });
+
+    console.log('Getting user from auth header');
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
+    if (userError) {
       console.error('Auth error:', userError);
       return new Response(
-        JSON.stringify({ error: 'Unauthorized: ' + (userError?.message || 'No user found') }),
+        JSON.stringify({ error: 'Unauthorized: ' + userError.message }),
         {
           status: 401,
-          headers: {
-            ...corsHeaders,
-            'Content-Type': 'application/json',
-          },
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
       );
     }
+
+    if (!user) {
+      console.error('No user found');
+      return new Response(
+        JSON.stringify({ error: 'User not found' }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    console.log('Creating checkout session for user:', user.id);
 
     const refererOrOrigin = req.headers.get('referer') ?? req.headers.get('origin');
     const appUrl = refererOrOrigin ?? new URL(req.url).origin;
     const baseUrl = new URL(appUrl).origin;
+
+    console.log('Base URL:', baseUrl);
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
@@ -73,7 +108,7 @@ Deno.serve(async (req: Request) => {
             currency: 'usd',
             product_data: {
               name: 'Grok - Lifetime Access',
-              description: 'Full access to all translation features including text, audio, video, and camera translation',
+              description: 'Full access to all translation features',
             },
             unit_amount: 2900,
           },
@@ -87,13 +122,12 @@ Deno.serve(async (req: Request) => {
       customer_email: user.email ?? undefined,
     });
 
+    console.log('Checkout session created:', session.id);
+
     return new Response(
       JSON.stringify({ url: session.url }),
       {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'application/json',
-        },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     );
   } catch (error) {
@@ -102,11 +136,8 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({ error: message }),
       {
-        status: 400,
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'application/json',
-        },
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     );
   }
