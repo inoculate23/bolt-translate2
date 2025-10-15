@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+/// <reference types="react" />
+import * as React from 'react';
 import { Client } from '@gradio/client';
 import { MarkdownPreview } from './MarkdownPreview';
 
@@ -29,10 +30,10 @@ function getInitialToken(): string {
 }
 
 export function ChatGPTTab() {
-  const [space, setSpace] = useState<string>(getInitialSpace());
-  const [token, setToken] = useState<string>(getInitialToken());
-  const [message, setMessage] = useState<string>('Hello!!');
-  const [chat, setChat] = useState<ChatTurn[]>(() => {
+  const [space, setSpace] = React.useState<string>(getInitialSpace());
+  const [token, setToken] = React.useState<string>(getInitialToken());
+  const [message, setMessage] = React.useState<string>('Hello!!');
+  const [chat, setChat] = React.useState<ChatTurn[]>(() => {
     try {
       const raw = sessionStorage.getItem('hf_chat');
       if (!raw) return [];
@@ -43,19 +44,19 @@ export function ChatGPTTab() {
       return [];
     }
   });
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const [error, setError] = React.useState<string>('');
 
-  useEffect(() => {
+  React.useEffect(() => {
     localStorage.setItem('hf_space', space);
   }, [space]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (token) localStorage.setItem('hf_token', token);
   }, [token]);
 
   // Persist chat in session for this tab session
-  useEffect(() => {
+  React.useEffect(() => {
     try {
       sessionStorage.setItem('hf_chat', JSON.stringify(chat));
     } catch {
@@ -63,7 +64,7 @@ export function ChatGPTTab() {
     }
   }, [chat]);
 
-  const send = async () => {
+  const send = async (): Promise<void> => {
     setLoading(true);
     setError('');
     try {
@@ -81,13 +82,13 @@ export function ChatGPTTab() {
       }
 
       // Add user message to the chat before sending
-      setChat((prev) => [...prev, { role: 'user', content: message }]);
+      setChat((prev: ChatTurn[]) => [...prev, { role: 'user', content: message }]);
 
       const client = await Client.connect(normalizedSpace, opts);
       const result = await client.predict('/chat', { message });
       const data = (result as { data?: unknown }).data;
       const text = typeof data === 'string' ? data : JSON.stringify(data);
-      setChat((prev) => [...prev, { role: 'assistant', content: text }]);
+      setChat((prev: ChatTurn[]) => [...prev, { role: 'assistant', content: text }]);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setError(msg || 'Chat request failed.');
@@ -111,7 +112,7 @@ export function ChatGPTTab() {
               className="w-full border rounded px-3 py-2 text-sm"
               placeholder="owner/space (e.g. tencent/hunyuan-turbos)"
               value={space}
-              onChange={(e) => setSpace(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSpace(e.target.value)}
             />
           </div>
           <div>
@@ -121,7 +122,7 @@ export function ChatGPTTab() {
               className="w-full border rounded px-3 py-2 text-sm"
               placeholder="hf_xxx"
               value={token}
-              onChange={(e) => setToken(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setToken(e.target.value)}
             />
           </div>
         </div>
@@ -131,7 +132,7 @@ export function ChatGPTTab() {
             className="w-full border rounded px-3 py-2 text-sm"
             placeholder="Hello!!"
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMessage(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2">
@@ -157,7 +158,7 @@ export function ChatGPTTab() {
           <p className="text-sm text-gray-600">No messages yet.</p>
         ) : (
           <div className="space-y-3">
-            {chat.map((turn, idx) => (
+            {chat.map((turn: ChatTurn, idx: number) => (
               <div
                 key={idx}
                 className={
