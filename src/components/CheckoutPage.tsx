@@ -28,6 +28,9 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
 
       const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout-session`;
 
+      console.log('Calling checkout API:', apiUrl);
+      console.log('With auth token:', session.access_token.substring(0, 20) + '...');
+
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
@@ -36,10 +39,20 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
         },
       });
 
+      console.log('Response status:', response.status);
+      console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+
       if (!response.ok) {
-        const data = await response.json();
-        console.error('Checkout error:', data);
-        throw new Error(data.error || 'Failed to create checkout session');
+        const text = await response.text();
+        console.error('Checkout error response:', text);
+        let errorMessage = 'Failed to create checkout session';
+        try {
+          const data = JSON.parse(text);
+          errorMessage = data.error || errorMessage;
+        } catch (e) {
+          errorMessage = text || errorMessage;
+        }
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
