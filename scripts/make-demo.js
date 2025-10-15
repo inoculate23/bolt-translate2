@@ -3,7 +3,7 @@ import path from 'node:path';
 import url from 'node:url';
 import puppeteer from 'puppeteer';
 import ffmpegPath from 'ffmpeg-static';
-import ffmpeg from 'fluent-ffmpeg';
+import { spawn } from 'node:child_process';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -103,9 +103,8 @@ async function captureFrame(page, label, outPath) {
   await element.screenshot({ path: outPath });
 }
 
-function setFfmpeg() {
+function ensureFfmpeg() {
   if (!ffmpegPath) throw new Error('ffmpeg-static path not found');
-  ffmpeg.setFfmpegPath(ffmpegPath);
 }
 
 function findVoiceoverFile(index, key) {
@@ -117,6 +116,52 @@ function findVoiceoverFile(index, key) {
   const byIndex = files.find((f) => f.startsWith(`${prefix}-`));
   if (byIndex) return path.join(audioDir, byIndex);
   return undefined;
+}
+
+function buildSegment(framePath, segmentPath, caption, fontPath, audioPath) {
+  return new Promise((resolve, reject) => {
+    const durationSec = DISPLAY_SECONDS + PAD_SECONDS;
+    const fadeIn = `fade=t=in:st=0:d=${FADE_SECONDS}`;
+    const fadeOut = `fade=t=out:st=${Math.max(0, durationSec - FADE_SECONDS)}:d=${FADE_SECONDS}`;
+    const draw = fontPath
+      ? `,drawtext=fontfile='${fontPath}':text='${String(caption).replace(/:/g, '\\:').replace(/'/g, "\\'") }':fontcolor=white:fontsize=${Math.round(HEIGHT * 0.045)}:box=1:boxcolor=black@0.5:boxborderw=10:x=(w-text_w)/2:y=h-${Math.round(HEIGHT * 0.15)}`
+      : '';
+    const vf = `scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=decrease,` +
+               `pad=${WIDTH}:${HEIGHT}:(ow-iw)/2:(oh-ih)/2:black,` +
+               `${fadeIn},${fadeOut}${draw},format=yuv420p`;
+
+    const args = [
+      '-hide_banner',
+      '-y',
+      '-loop', '1',
+      '-i', framePath,
+    ];
+    if (audioPath) {
+      args.push('-i', audioPath);
+    } else {
+      args.push('-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100');
+    }
+    args.push(
+      '-t', String(durationSec),
+      '-r', '30',
+      '-c:v', 'libx264',
+      '-pix_fmt', 'yuv420p',
+      '-movflags', '+faststart',
+      '-vf', vf,
+      '-c:a', 'aac',
+      '-ac', '2',
+      '-ar', '44100',
+      '-map', '0:v:0',
+      '-map', audioPath ? '1:a:0' : '1',
+      segmentPath,
+    );
+    const proc = spawn(ffmpegPath, args, { stdio: 'inherit' });
+    proc.on('error', reject);
+    proc.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`ffmpeg (segment) exited with code ${code}`));
+    });
+  });
 }
 
 function makeSegment(framePath, segmentPath, caption, fontPath, audioPath) {
@@ -175,10 +220,39 @@ async function concatSegments(segmentPaths, outPath) {
   });
 }
 
+async function concatSegmentsSpawn(segmentPaths, outPath) {
+  const listFile = path.join(segmentsDir, 'list.txt');
+  const content = segmentPaths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n');
+  fs.writeFileSync(listFile, content);
+
+  return new Promise((resolve, reject) => {
+    const args = [
+      '-hide_banner',
+      '-y',
+      '-f', 'concat',
+      '-safe', '0',
+      '-i', listFile,
+      '-c:v', 'libx264',
+      '-c:a', 'aac',
+      '-ac', '2',
+      '-ar', '44100',
+      '-pix_fmt', 'yuv420p',
+      '-movflags', '+faststart',
+      outPath,
+    ];
+    const proc = spawn(ffmpegPath, args, { stdio: 'inherit' });
+    proc.on('error', reject);
+    proc.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`ffmpeg (concat) exited with code ${code}`));
+    });
+  });
+}
+
 async function main() {
   ensureDir(framesDir);
   ensureDir(segmentsDir);
-  setFfmpeg();
+  ensureFfmpeg();
 
   const serverOk = await waitForServer(BASE_URL);
   if (!serverOk) {
@@ -186,7 +260,7 @@ async function main() {
     process.exit(1);
   }
 
-  const browser = await puppeteer.launch({ headless: 'new' });
+  const browser = await puppeteer.launch({ headless: true });
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: WIDTH, height: HEIGHT });
@@ -208,12 +282,12 @@ async function main() {
         console.warn(`No voiceover found for scene ${i + 1} (${label}). Will use silence.`);
       }
       const segOut = path.join(segmentsDir, `${String(i + 1).padStart(2, '0')}-${label.toLowerCase()}.mp4`);
-      await makeSegment(frameOut, segOut, caption, fontPath, audioPath);
+      await buildSegment(frameOut, segOut, caption, fontPath, audioPath);
       segmentPaths.push(segOut);
       console.log(`Captured ${label}`);
     }
 
-    await concatSegments(segmentPaths, outputPath);
+    await concatSegmentsSpawn(segmentPaths, outputPath);
     console.log(`Demo video written to ${outputPath}`);
   } finally {
     await browser.close();
