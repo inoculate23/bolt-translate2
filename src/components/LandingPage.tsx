@@ -1,4 +1,3 @@
-/// <reference types="react" />
 import { Check, Languages, Mic, Video, Camera, Zap, Shield, MapPin } from 'lucide-react';
 import * as React from 'react';
 
@@ -340,6 +339,69 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
         </div>
       </section>
 
+      {/* Contact Form (Netlify-detected) */}
+      <section className="bg-white py-16">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="font-baloo text-3xl font-bold text-center text-gray-900 mb-8">Contact Us</h2>
+          <form
+            name="contact"
+            method="POST"
+            data-netlify="true"
+            data-netlify-honeypot="bot-field"
+            className="bg-white rounded-xl p-6 shadow-lg border border-gray-200"
+          >
+            <input type="hidden" name="form-name" value="contact" />
+            {/* Honeypot field */}
+            <div className="hidden">
+              <label>
+                Don’t fill this out if you're human:
+                <input name="bot-field" />
+              </label>
+            </div>
+            <div className="grid grid-cols-1 gap-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  required
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              <div>
+                <label htmlFor="message" className="block text-sm font-medium text-gray-700">Message</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={5}
+                  required
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              <div className="flex justify-center">
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                >
+                  Send Message
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
       <footer className="bg-gray-900 text-gray-400 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
           <div className="flex items-center justify-center gap-2">
@@ -350,7 +412,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
             </a>
           </div>
           <div className="text-sm text-gray-300">
-            <span className="block font-medium">Haawke AU</span>
+            <span className="block font-medium">Haawke AI</span>
             <span className="block">23600 Mercantile Road</span>
             <span className="block">Suite C-100 Postbox CE027211</span>
             <span className="block">Beachwood, OH, 44122</span>
