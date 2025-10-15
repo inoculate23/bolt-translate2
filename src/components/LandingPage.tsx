@@ -1,5 +1,6 @@
+/// <reference types="react" />
 import { Check, Languages, Mic, Video, Camera, Zap, Shield, MapPin } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import * as React from 'react';
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -9,14 +10,14 @@ interface LandingPageProps {
 
 export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPageProps) {
   // Lazy-load hero video to avoid premature network requests that can be aborted
-  const [showHeroVideo, setShowHeroVideo] = useState(false);
-  const heroContainerRef = useRef<HTMLDivElement | null>(null);
+  const [showHeroVideo, setShowHeroVideo] = React.useState(false);
+  const heroContainerRef = React.useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const el = heroContainerRef.current;
     if (!el || showHeroVideo) return;
     const obs = new IntersectionObserver(
-      (entries) => {
+      (entries: IntersectionObserverEntry[]) => {
         const e = entries[0];
         if (e && e.isIntersecting) {
           setShowHeroVideo(true);
@@ -264,14 +265,14 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
               className="relative w-full max-w-3xl rounded-xl overflow-hidden shadow-2xl bg-black"
               style={{ paddingTop: '56.25%', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}
             >
-              <video
-                controls
-                preload="metadata"
-                style={{ position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
-              >
-                <source src="https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/3b1ce05d3076bdd2a2382f8b11bdf4a1/watch" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
+                <iframe
+                  src="https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/3b1ce05d3076bdd2a2382f8b11bdf4a1/iframe?preload=true&loop=true&poster=https%3A%2F%2Fcustomer-2ml6p4cr5a93a3wc.cloudflarestream.com%2F3b1ce05d3076bdd2a2382f8b11bdf4a1%2Fthumbnails%2Fthumbnail.jpg%3Ftime%3D0h0m01s%26height%3D600&startTime=0h0m0s&primaryColor=%2340a5f2"
+                  title="Product demo"
+                  loading="lazy"
+                  style={{ border: 'none', position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
+                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                  allowFullScreen
+                />
             </div>
           </div>
         </div>
