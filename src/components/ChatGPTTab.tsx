@@ -25,9 +25,7 @@ function getInitialSpace(): string {
 
 function getInitialToken(): string {
   const stored = localStorage.getItem('hf_token');
-  if (stored) return stored;
-  const env = import.meta.env.VITE_HF_TOKEN as string | undefined;
-  return env ?? '';
+  return stored ?? '';
 }
 
 export function ChatGPTTab() {
