@@ -48,8 +48,11 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
       const data = await response.json();
 
       if (data.url) {
-        console.log('Redirecting to Stripe checkout:', data.url);
-        window.location.href = data.url;
+        console.log('Opening Stripe checkout in new tab:', data.url);
+        const popup = window.open(data.url, '_blank');
+        if (!popup) {
+          throw new Error('Please allow popups to complete checkout');
+        }
       } else {
         throw new Error('No checkout URL returned');
       }
