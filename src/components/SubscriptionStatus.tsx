@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { stripeProducts } from '../stripe-config'
-import { CheckCircle, Clock, XCircle } from 'lucide-react'
+import { CircleCheck as CheckCircle, Clock, Circle as XCircle } from 'lucide-react'
 
 interface Subscription {
   subscription_status: string

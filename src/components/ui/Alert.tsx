@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlertCircle, CheckCircle, Info, X } from 'lucide-react'
+import { CircleAlert as AlertCircle, CircleCheck as CheckCircle, Info, X } from 'lucide-react'
 
 interface AlertProps {
   type?: 'success' | 'error' | 'info' | 'warning'
