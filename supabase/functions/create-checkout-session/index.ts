@@ -17,7 +17,8 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const stripeKey = Deno.env.get('STRIPE_SECRET_KEY');
+    const body = await req.json().catch(() => ({}));
+    const stripeKey = body.stripeKey || Deno.env.get('STRIPE_SECRET_KEY');
     if (!stripeKey) {
       throw new Error('STRIPE_SECRET_KEY not configured');
     }
