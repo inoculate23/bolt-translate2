@@ -29,20 +29,20 @@ Stripe Production Setup
   - `VITE_SUPABASE_URL` – your production project URL
   - `VITE_SUPABASE_ANON_KEY` – your production anon key
 - Configure Supabase Edge Function secrets in the production project:
-  - `STRIPE_SECRET_KEY` – `sk_live_...`
-  - `STRIPE_WEBHOOK_SECRET` – from Stripe webhook endpoint
+  - `STRIPE_SECRET_KEY` – your Stripe secret key (starts with sk_live_)
+  - `STRIPE_WEBHOOK_SECRET` – from Stripe webhook endpoint (starts with whsec_)
   - `SUPABASE_URL` – `https://<prod-ref>.supabase.co`
   - `SUPABASE_ANON_KEY` – production anon key
   - `SUPABASE_SERVICE_ROLE_KEY` – service role for webhook inserts
 - Example command:
-  - `supabase secrets set --project-ref <prod-ref> STRIPE_SECRET_KEY=sk_live_... STRIPE_WEBHOOK_SECRET=whsec_... SUPABASE_URL=https://<prod-ref>.supabase.co SUPABASE_ANON_KEY=<anon> SUPABASE_SERVICE_ROLE_KEY=<service-role>`
+  - `supabase secrets set --project-ref <prod-ref> STRIPE_SECRET_KEY=<your-key> STRIPE_WEBHOOK_SECRET=<your-secret> SUPABASE_URL=https://<prod-ref>.supabase.co SUPABASE_ANON_KEY=<anon> SUPABASE_SERVICE_ROLE_KEY=<service-role>`
 - Deploy functions to production:
   - `supabase functions deploy create-checkout-session --project-ref <prod-ref>`
   - `supabase functions deploy stripe-webhook --project-ref <prod-ref>`
 - Stripe webhook:
   - URL: `https://<prod-ref>.functions.supabase.co/stripe-webhook`
   - Events: `checkout.session.completed`
-  - Copy the signing secret to `STRIPE_WEBHOOK_SECRET`.
+  - Copy the signing secret to `STRIPE_WEBHOOK_SECRET` (starts with whsec_).
 
 Optional: Fetch keys via MCP
 - Start the MCP Storage Server in REST mode: `pnpm --filter mcp-storage-server start:rest`
