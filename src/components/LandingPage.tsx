@@ -202,24 +202,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
                 >
                   <source src="/demo/hero.mp4" type="video/mp4" />
                 </video>
-              ) : cloudflareSrc ? (
-                <iframe
-                  src={cloudflareSrc}
-                  loading="lazy"
-                  style={{ border: 'none', position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
-                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  referrerPolicy="no-referrer"
-                  title="Grok hero"
-                />
-              ) : (
-                <img
-                  src={posterUrl}
-                  alt="Grok hero preview"
-                  style={{ position: 'absolute', top: 0, left: 0, height: '100%', width: '100%', objectFit: 'cover' }}
-                  loading="lazy"
-                />
-              )}
+              ) }
             </div>
           </div>
         </div>
