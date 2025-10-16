@@ -28,15 +28,13 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
 
       const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout-session`;
 
-      const stripeKey = import.meta.env.VITE_STRIPE_SECRET_KEY;
-
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ stripeKey }),
+        body: JSON.stringify({}),
       });
 
       if (!response.ok) {
