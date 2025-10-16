@@ -1,23 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    storageKey: 'universal-translator-auth',
-  },
-});
-
-export interface Translation {
-  id: string;
-  source_text: string;
-  translated_text: string;
-  source_language: string;
-  target_language: string;
-  translation_type: 'text' | 'audio' | 'video' | 'camera';
-  created_at: string;
-}
+export const supabase = createClient(supabaseUrl, supabaseAnonKey)
