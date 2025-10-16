@@ -16,6 +16,15 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
     setError('');
 
     try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const demo = urlParams.get('demo');
+
+      if (demo === '1') {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        window.location.href = '/?success=true&session_id=demo_session&demo=1';
+        return;
+      }
+
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
       if (sessionError || !session) {
@@ -46,11 +55,8 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
       const data = await response.json();
 
       if (data.url) {
-        console.log('Opening Stripe checkout in new tab:', data.url);
-        const popup = window.open(data.url, '_blank');
-        if (!popup) {
-          throw new Error('Please allow popups to complete checkout');
-        }
+        console.log('Redirecting to Stripe checkout:', data.url);
+        window.location.href = data.url;
       } else {
         throw new Error('No checkout URL returned');
       }
