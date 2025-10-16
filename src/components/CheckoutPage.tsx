@@ -49,6 +49,11 @@ export function CheckoutPage({ onBack, userEmail }: CheckoutPageProps) {
       if (!response.ok) {
         const data = await response.json();
         console.error('Checkout error:', data);
+
+        if (data.error && data.error.includes('STRIPE_SECRET_KEY')) {
+          throw new Error('Stripe is not configured. Please add ?demo=1 to the URL to test demo mode, or configure Stripe keys in Supabase.');
+        }
+
         throw new Error(data.error || 'Failed to create checkout session');
       }
 
