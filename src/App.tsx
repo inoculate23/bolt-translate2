@@ -53,25 +53,8 @@ function App() {
             .maybeSingle();
 
           if (!existingPurchase) {
-            // Mark this session as processed to avoid duplicate inserts in StrictMode/dev
             sessionStorage.setItem('processed_session_id', sessionId);
-            const insertResult = await supabase
-              .from('purchases')
-              .insert({
-                user_id: user.id,
-                stripe_session_id: sessionId,
-                amount: 2900,
-                currency: 'usd',
-                status: 'completed',
-              });
-
-            if (insertResult.error) {
-              if (insertResult.error.code === '23505') {
-                console.warn('Purchase already recorded by webhook; skipping insert.');
-              } else {
-                console.error('Error saving purchase:', insertResult.error);
-              }
-            }
+            console.log('Payment successful, webhook will record the purchase.');
           }
 
           window.history.replaceState({}, '', '/');

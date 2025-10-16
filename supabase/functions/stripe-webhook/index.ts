@@ -88,25 +88,33 @@ async function handleEvent(event: Stripe.Event) {
       try {
         const {
           id: checkout_session_id,
-          payment_intent,
-          amount_subtotal,
           amount_total,
           currency,
         } = stripeData as Stripe.Checkout.Session;
 
-        const { error: orderError } = await supabase.from('stripe_orders').insert({
-          checkout_session_id,
-          payment_intent_id: payment_intent,
-          customer_id: customerId,
-          amount_subtotal,
-          amount_total,
-          currency,
-          payment_status,
+        const customer = await stripe.customers.retrieve(customerId as string);
+
+        if (!customer || customer.deleted || !customer.metadata?.userId) {
+          console.error('Customer not found or missing userId metadata');
+          return;
+        }
+
+        const userId = customer.metadata.userId;
+
+        const { error: purchaseError } = await supabase.from('purchases').insert({
+          user_id: userId,
+          stripe_session_id: checkout_session_id,
+          amount: amount_total || 0,
+          currency: currency || 'usd',
           status: 'completed',
         });
 
-        if (orderError) {
-          console.error('Error inserting order:', orderError);
+        if (purchaseError) {
+          if (purchaseError.code === '23505') {
+            console.info(`Purchase already recorded for session: ${checkout_session_id}`);
+          } else {
+            console.error('Error inserting purchase:', purchaseError);
+          }
           return;
         }
         console.info(`Successfully processed one-time payment for session: ${checkout_session_id}`);
