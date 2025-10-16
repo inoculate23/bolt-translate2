@@ -31,7 +31,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
 
   // Cloudflare Stream: new hero video ID from provided watch URL
   const heroVideoId = 'ac4567de64e4b294c140ede089424379';
-  const posterUrl =`https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/${heroVideoId}/thumbnails/thumbnail.jpg?time=0h0m05s&height=600`;
+  const posterUrl =`/grp.png`;
   const cloudflareSrc = showHeroVideo
     ? `https://customer-2ml6p4cr5a93a3wc.cloudflarestream.com/${heroVideoId}/iframe?muted=true&loop=true&poster=${encodeURIComponent(
         posterUrl
