@@ -15,16 +15,11 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    // Log environment variables status
-    const hasStripeKey = !!Deno.env.get('STRIPE_SECRET_KEY');
-    const hasSupabaseUrl = !!Deno.env.get('SUPABASE_URL');
-    const hasAnonKey = !!Deno.env.get('SUPABASE_ANON_KEY');
-    
-    console.log('Environment check:', { hasStripeKey, hasSupabaseUrl, hasAnonKey });
-    
-    if (!hasStripeKey) {
+    const stripeKey = Deno.env.get('STRIPE_SECRET_KEY');
+
+    if (!stripeKey) {
       return new Response(
-        JSON.stringify({ error: 'STRIPE_SECRET_KEY not configured in Supabase' }),
+        JSON.stringify({ error: 'STRIPE_SECRET_KEY not configured. Please add it in Supabase Edge Functions secrets.' }),
         {
           status: 500,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -32,15 +27,19 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Check if using live key in development
+    const isLiveKey = stripeKey.startsWith('sk_live_');
+    console.log('Using Stripe key type:', isLiveKey ? 'LIVE' : 'TEST');
+
     // Import Stripe dynamically
     const Stripe = (await import('npm:stripe@17.5.0')).default;
-    const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
+    const stripe = new Stripe(stripeKey, {
       apiVersion: '2024-11-20.acacia',
     });
 
     // Import Supabase dynamically
     const { createClient } = await import('npm:@supabase/supabase-js@2.57.4');
-    
+
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       return new Response(
@@ -80,7 +79,9 @@ Deno.serve(async (req: Request) => {
     const baseUrl = new URL(appUrl).origin;
 
     console.log('Creating Stripe checkout session for user:', user.id);
+    console.log('Base URL:', baseUrl);
 
+    // Create checkout session
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [
@@ -103,10 +104,14 @@ Deno.serve(async (req: Request) => {
       customer_email: user.email ?? undefined,
     });
 
-    console.log('Stripe session created:', session.id);
+    console.log('Stripe session created successfully:', session.id);
+    console.log('Checkout URL:', session.url);
 
     return new Response(
-      JSON.stringify({ url: session.url }),
+      JSON.stringify({
+        url: session.url,
+        sessionId: session.id
+      }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
@@ -114,10 +119,16 @@ Deno.serve(async (req: Request) => {
   } catch (error) {
     console.error('Error in create-checkout-session:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
+    const stack = error instanceof Error ? error.stack : undefined;
+
     return new Response(
-      JSON.stringify({ error: message, details: error instanceof Error ? error.stack : undefined }),
+      JSON.stringify({
+        error: message,
+        details: stack,
+        hint: 'Check Supabase Edge Functions logs for more details'
+      }),
       {
-        status: 400,
+        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     );
