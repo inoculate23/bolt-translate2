@@ -202,7 +202,7 @@ export function LandingPage({ onGetStarted, isLoggedIn, onSignOut }: LandingPage
                 >
                   <source src="/demo/hero.mp4" type="video/mp4" />
                 </video>
-              ) :}
+              ) :
             </div>
           </div>
         </div>
