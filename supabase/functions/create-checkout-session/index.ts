@@ -90,6 +90,9 @@ Deno.serve(async (req: Request) => {
       cancel_url: `${baseUrl}?canceled=true`,
       client_reference_id: user.id,
       customer_email: user.email ?? undefined,
+      metadata: {
+        userId: user.id,
+      },
     });
 
     return new Response(
